@@ -1,0 +1,71 @@
+@page "/clientes"
+@using WebStore.Data
+@using WebStore.Models
+@inject ClienteRepository ClienteRepo
+@rendermode InteractiveServer
+
+<h3>Cadastro de Clientes</h3>
+
+<div>
+    <label>Nome:</label>
+    <input @bind="novoCliente.Nome" placeholder="Digite o nome..." />
+</div>
+<div>
+    <label>Email:</label>
+    <input @bind="novoCliente.Email" placeholder="Digite o email..." type="email" />
+</div>
+<div>
+    <label>Telefone:</label>
+    <input @bind="novoCliente.Telefone" placeholder="Digite o telefone..." />
+</div>
+<button @onclick="SalvarCliente">Salvar</button>
+
+<hr />
+
+<h4>Lista de Clientes</h4>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Email</th>
+            <th>Telefone</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var cliente in clientes)
+        {
+            <tr>
+                <td>@cliente.Nome</td>
+                <td>@cliente.Email</td>
+                <td>@cliente.Telefone</td>
+                <td>
+                    <button @onclick="() => DeletarCliente(cliente.Id)">Deletar</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<Cliente> clientes = new();
+    private Cliente novoCliente = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        clientes = await ClienteRepo.GetAllAsync();
+    }
+
+    private async Task SalvarCliente()
+    {
+        await ClienteRepo.AddAsync(novoCliente);
+        novoCliente = new Cliente();
+        clientes = await ClienteRepo.GetAllAsync();
+    }
+
+    private async Task DeletarCliente(int id)
+    {
+        await ClienteRepo.DeleteAsync(id);
+        clientes = await ClienteRepo.GetAllAsync();
+    }
+}
